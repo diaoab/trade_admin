@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import logo from '@/logo.svg';
 import { api } from '@/api/client';
 import { useAuth } from './store';
 import Icon from '@/components/Icon';
+import PageConnexion from './PageConnexion';
 import { ErrorBox, toast } from '@/components/ui';
 import { erreurMotDePasse, REGLE_MDP } from '@/lib/motDePasse';
 
@@ -71,18 +71,11 @@ export default function MotDePasseOubliePage() {
   };
 
   return (
-    <main className="login-page">
-      <section className="login-card" aria-labelledby="oubli-heading">
-        <header className="login-card-head">
-          <div className="login-card-banniere">
-            <span className="login-card-logo">
-              <img src={logo} alt="" aria-hidden="true" />
-            </span>
-          </div>
-          <h1 id="oubli-heading" className="login-card-title">Mot de passe oublié</h1>
-          <p className="login-card-sub">{SOUS_TITRES[etape]}</p>
-        </header>
-
+    <PageConnexion
+      titre="Mot de passe oublié"
+      sousTitre={SOUS_TITRES[etape]}
+      pied={<Link to="/login">Retour à la connexion</Link>}
+    >
         {etape === 'email' && (
           <form className="login-form" onSubmit={demanderCode}>
             <ErrorBox error={erreur} />
@@ -175,11 +168,6 @@ export default function MotDePasseOubliePage() {
             <button className="login-submit" disabled={envoi}>{envoi ? 'Enregistrement…' : 'Changer le mot de passe'}</button>
           </form>
         )}
-
-        <p className="login-card-foot">
-          <Link to="/login">Retour à la connexion</Link>
-        </p>
-      </section>
-    </main>
+    </PageConnexion>
   );
 }

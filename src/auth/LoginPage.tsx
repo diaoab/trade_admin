@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import logo from '@/logo.svg';
 import { api } from '@/api/client';
 import { estAdmin, useAuth, type Utilisateur } from './store';
 import Icon from '@/components/Icon';
+import PageConnexion from './PageConnexion';
 import { ErrorBox } from '@/components/ui';
 import { erreurMotDePasse } from '@/lib/motDePasse';
 
@@ -80,18 +80,11 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="login-page">
-      <section className="login-card" aria-labelledby="login-heading">
-        <header className="login-card-head">
-          <div className="login-card-banniere">
-            <span className="login-card-logo">
-              <img src={logo} alt="" aria-hidden="true" />
-            </span>
-          </div>
-          <h1 id="login-heading" className="login-card-title">Financial AI Advisor</h1>
-          <p className="login-card-sub">Administration du service</p>
-        </header>
-
+    <PageConnexion
+      titre="Administration"
+      sousTitre="Connectez-vous pour gérer le service."
+      pied="Accès réservé aux administrateurs"
+    >
         {provisoire ? (
           <form className="login-form" onSubmit={changerMotDePasse}>
             <p className="login-card-sub">
@@ -192,12 +185,6 @@ export default function LoginPage() {
             </button>
           </form>
         )}
-
-        <p className="login-card-foot">
-          Accès réservé aux administrateurs
-          <br />© {new Date().getFullYear()} Financial AI Advisor · Administration
-        </p>
-      </section>
-    </main>
+    </PageConnexion>
   );
 }

@@ -12,7 +12,7 @@ import ChangerMotDePasseModal from '@/auth/ChangerMotDePasseModal';
 import { initiales } from '@/lib/format';
 import { MOBILE, useMediaQuery } from '@/lib/hooks';
 
-type Page = { to: string; label: string; icon: string; sub: string; section?: string };
+type Page = { to: string; label: string; icon: string; sub: string };
 type Entree = { section: string } | Page;
 
 const NAV: Entree[] = [
@@ -26,11 +26,7 @@ const NAV: Entree[] = [
   { to: '/modele', label: 'Modèle', icon: 'cpu', sub: 'Dernier entraînement et réentraînement' },
 ];
 
-// Chaque page retient sa section, pour le fil d'Ariane du bandeau (« Comptes › Utilisateurs »)
-const PAGES: Page[] = NAV.reduce<{ section?: string; pages: Page[] }>(
-  (acc, e) => ('section' in e ? { ...acc, section: e.section } : { ...acc, pages: [...acc.pages, { ...e, section: acc.section }] }),
-  { pages: [] }
-).pages;
+const PAGES = NAV.filter((e): e is Page => 'to' in e);
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -105,7 +101,7 @@ export default function Layout() {
           <img className="sb-logo" src={logo} alt="Financial AI Advisor" />
           <div>
             <div className="sb-name">
-              Financial <span>AI</span>
+              Financial AI
             </div>
             <div className="sb-sub">Administration</div>
           </div>
@@ -125,7 +121,7 @@ export default function Layout() {
                 title={e.label}
                 onClick={() => setOuvert(false)}
               >
-                <Icon name={e.icon} size={17} />
+                <Icon name={e.icon} size={19} />
                 <span className="nav-label">{e.label}</span>
               </NavLink>
             )
@@ -140,22 +136,10 @@ export default function Layout() {
             aria-expanded={tiroir} aria-controls="menu-principal">
             <Icon name="menu" size={20} />
           </button>
-          <nav className="ariane" aria-label="Fil d'Ariane">
-            <ol>
-              {page.section && (
-                <>
-                  <li className="ariane-groupe">{page.section}</li>
-                  <li className="ariane-groupe ariane-sep" aria-hidden="true">
-                    <Icon name="chevron-right" size={14} />
-                  </li>
-                </>
-              )}
-              <li className="page-title" aria-current="page" title={page.sub}>
-                {page.label}
-              </li>
-            </ol>
-          </nav>
-          <div className="topbar-right">
+          <div className="page-entete">
+            <h1 className="page-title">{page.label}</h1>
+            <p className="page-sub">{page.sub}</p>
+          </div>
             <div className="compte" ref={zoneCompte}>
               <button
                 className={`compte-btn${compte ? ' ouvert' : ''}`}
@@ -198,7 +182,6 @@ export default function Layout() {
                 </div>
               )}
             </div>
-          </div>
         </header>
         <div className="content">
           {/* La barre latérale reste affichée pendant le chargement d'une page */}

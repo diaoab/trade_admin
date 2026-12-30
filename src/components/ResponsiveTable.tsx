@@ -21,7 +21,7 @@ export interface Colonne<T> {
   cellule: (ligne: T, index: number) => ReactNode;
   /** Classes de la cellule et de l'en-tête (right, mono, small…). */
   className?: string;
-  /** « basse » : colonne masquée en tablette (768-1023 px), visible sur la fiche détail. */
+  /** « basse » : colonne masquée sous 1440 px, visible sur la fiche détail. */
   priorite?: 'haute' | 'basse';
   mobile?: RoleMobile;
 }

@@ -76,33 +76,23 @@ export function Card({
   );
 }
 
-export function Stat({
-  icon,
-  ton = 'bleu',
-  value,
-  label,
-  hint,
-  onClick,
-}: {
-  icon: string;
-  ton?: Ton;
+/** Chiffre clé ; avec `onClick`, un vrai bouton (clavier compris). */
+export function Stat({ value, label, hint, onClick }: {
   value: ReactNode;
   label: string;
   hint?: ReactNode;
   onClick?: () => void;
 }) {
-  return (
-    <div className={`stat${onClick ? ' cliquable' : ''}`} onClick={onClick}>
-      <div className={`stat-icon t-${ton}`}>
-        <Icon name={icon} size={18} />
-      </div>
-      <div>
-        <div className="stat-value">{value}</div>
-        <div className="stat-label">{label}</div>
-        {hint && <div className="stat-hint">{hint}</div>}
-      </div>
-    </div>
+  const contenu = (
+    <>
+      <div className="stat-label">{label}</div>
+      <div className="stat-value">{value}</div>
+      {hint && <div className="stat-hint">{hint}</div>}
+    </>
   );
+  return onClick
+    ? <button type="button" className="stat" onClick={onClick}>{contenu}</button>
+    : <div className="stat">{contenu}</div>;
 }
 
 export function KV({ label, children }: { label: string; children: ReactNode }) {
@@ -445,8 +435,6 @@ export function Toasts() {
         <div key={t.id} className={`toast ${t.type}`} role={t.type === 'error' ? 'alert' : 'status'}>
           <Icon name={ICONES_TOAST[t.type]} size={20} className="toast-icone" />
           <span className="toast-texte">{t.message}</span>
-          {/* Temps restant avant disparition, comme sur l'administration boutique */}
-          <span className="toast-barre" aria-hidden="true" />
         </div>
       ))}
     </div>
