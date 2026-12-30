@@ -50,8 +50,11 @@ existant : `python -m api.scripts.grant_admin <email>`.
 
 ## Déploiement (VPS)
 
+0. Sur le VPS, `trade_back/deploy/setup-server.sh --domain … --admin-domain …`
+   obtient le certificat et crée `/var/www/trade-admin` au nom de l'utilisateur
+   applicatif. `VPS_USER` est cet utilisateur (`tradeapp`), jamais `root`.
 1. Copier `deploy/nginx-admin.conf` dans `/etc/nginx/sites-available/`, remplacer
-   `admin.exemple.com`, obtenir le certificat, activer le site.
+   `admin.exemple.com`, activer le site.
 2. Secrets GitHub : `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `ADMIN_DOMAIN`
    (et `VITE_API_URL` seulement si l'API n'est pas relayée sous `/api`).
 3. Chaque push sur `main` dont la CI passe est construit et copié dans

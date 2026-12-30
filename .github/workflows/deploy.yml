@@ -11,6 +11,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # Deux pushes rapprochés ne doivent pas déployer en parallèle : le second
 # annule le premier plutôt que d'écrire par-dessus lui pendant le transfert.
 concurrency:
@@ -24,7 +27,7 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     steps:
@@ -32,12 +35,12 @@ jobs:
       # tête de la branche par défaut, pas le commit qui a déclenché la CI.
       # On épingle donc le SHA validé : on déploie exactement ce qui a été testé.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -60,18 +63,19 @@ jobs:
       - name: Vérifier le build
         run: test -f dist/index.html && test -d dist/assets
 
-      # Le dossier cible n'existe pas au tout premier déploiement.
-      - name: Préparer le dossier cible
-        uses: appleboy/ssh-action@v1.0.3
+      # Créé une fois par trade_back/deploy/setup-server.sh, au nom de
+      # l'utilisateur SSH : le déploiement n'a jamais besoin de root.
+      - name: Vérifier le dossier cible
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262  # v1.0.3
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
-            mkdir -p /var/www/trade-admin
+            test -w /var/www/trade-admin || { echo "Dossier absent ou non modifiable : lancer setup-server.sh"; exit 1; }
 
       - name: Envoi de dist/ vers le VPS
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@917f8b81dfc1ccd331fef9e2d61bdc6c8be94634  # v0.1.7
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
@@ -81,21 +85,19 @@ jobs:
           strip_components: 1
           overwrite: true
 
-      # Les fichiers arrivent sous l'utilisateur SSH ; nginx (www-data) doit
-      # pouvoir les lire.
+      # Nginx (www-data) n'a besoin que de lire : pas de changement de
+      # propriétaire, qui exigerait root.
       - name: Corriger les droits
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262  # v1.0.3
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
-            chown -R www-data:www-data /var/www/trade-admin
-            find /var/www/trade-admin -type d -exec chmod 755 {} \;
-            find /var/www/trade-admin -type f -exec chmod 644 {} \;
+            chmod -R u=rwX,go=rX /var/www/trade-admin
 
       - name: Vérifier la mise en ligne
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262  # v1.0.3
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
